@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demand Planner</title>
+<style>
+:root{--navy:#142b3e;--ink:#203747;--muted:#71818d;--teal:#168f89;--teal-pale:#e7f4f2;--line:#e1e8eb;--bg:#f5f7f8;--white:#fff;--orange:#e79b55;--green:#26806d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.topbar{height:66px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1240px)/2))}
+.brand{font-weight:700;letter-spacing:.01em;display:flex;align-items:center;gap:11px}.mark{width:30px;height:30px;border-radius:9px;background:var(--teal);display:grid;place-items:center;font-size:17px}
+.live{font-size:12px;color:#b9d7d5}.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#58c79b;margin-right:7px}
+main{max-width:1240px;margin:auto;padding:32px 24px 54px}.page-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px;gap:20px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--teal);font-weight:750}
+h1{font-size:34px;line-height:1.12;margin:5px 0;color:var(--navy)}.page-head p{margin:6px 0 0;color:var(--muted)}
+.period{background:var(--white);border:1px solid var(--line);padding:9px 13px;border-radius:9px;color:var(--ink);font-size:13px;white-space:nowrap}
+.filters{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:1.1fr 1.1fr 1.3fr auto;gap:16px;align-items:end}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin-bottom:6px}select{width:100%;height:42px;padding:0 12px;border:1px solid #d5dfe3;border-radius:8px;background:#fff;color:var(--ink);font-size:14px}
+.meal-hint{font-size:12px;color:var(--muted);margin-top:5px}.btn{height:42px;border:0;border-radius:8px;padding:0 17px;background:var(--teal);color:#fff;font-weight:700;font-size:14px;cursor:pointer}.btn:hover{background:#0d7772}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:17px 0}.card,.panel{background:var(--white);border:1px solid var(--line);border-radius:13px}.card{padding:18px 20px}.card-label{font-size:12px;color:var(--muted);font-weight:650}.card-value{font-size:28px;line-height:1.15;color:var(--navy);font-weight:750;margin-top:8px}.card-note{font-size:12px;color:var(--muted);margin-top:5px}
+.panel{padding:20px 22px;margin-top:15px}.panel-head{display:flex;justify-content:space-between;align-items:start;gap:15px;margin-bottom:14px}.panel h2{font-size:18px;margin:0;color:var(--navy)}.panel-head p{font-size:13px;color:var(--muted);margin:4px 0 0}.legend{font-size:12px;color:var(--muted);white-space:nowrap}.legend i{display:inline-block;width:9px;height:9px;background:var(--teal);border-radius:50%;margin-right:6px}
+#chart{width:100%;height:300px;display:block;overflow:visible}.chart-tooltip{font-size:12px;color:var(--muted)}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--muted);font-size:12px;font-weight:650;padding:11px 10px;border-bottom:1px solid var(--line)}td{padding:13px 10px;border-bottom:1px solid #edf1f3}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}tbody tr:last-child td{border:0}.week-tag{color:var(--navy);font-weight:700}.muted{color:var(--muted)}.delta{color:var(--green);font-weight:650}.summary{background:var(--teal-pale);border-radius:9px;padding:13px 15px;margin-top:15px;font-size:13px;color:#315d59}
+.empty{padding:48px;text-align:center;color:var(--muted)}footer{color:var(--muted);font-size:12px;margin-top:20px;text-align:right}
+@media(max-width:800px){main{padding:23px 15px}.topbar{padding:0 16px}.page-head{align-items:start;flex-direction:column}h1{font-size:29px}.filters{grid-template-columns:1fr 1fr}.filters .meal-filter{grid-column:1/-1}.cards{gap:9px}.card{padding:14px}.card-value{font-size:22px}.panel{padding:16px}.panel-head{flex-direction:column}#chart{height:240px}}
+@media(max-width:480px){.filters{grid-template-columns:1fr}.filters .meal-filter{grid-column:auto}.cards{grid-template-columns:1fr}.card{display:flex;justify-content:space-between;align-items:center}.card-value{margin:0}.card-note{display:none}.period{white-space:normal}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="mark">↗</span>Demand Planner</div><div class="live"><i></i>Forecast ready</div></header>
+<main>
+  <div class="page-head"><div><div class="eyebrow">Order planning</div><h1>Food demand forecast</h1><p>Review projected meal orders and plan upcoming fulfillment capacity.</p></div><div class="period">Forecast horizon&nbsp; <strong>Weeks 146–155</strong></div></div>
+  <section class="filters" aria-label="Forecast selections">
+    <div><label for="center">Fulfillment center</label><select id="center"><option value="all">All centers</option></select></div>
+    <div class="meal-filter"><label for="meal">Meal</label><select id="meal"><option value="all">All meals</option></select><div id="meal-hint" class="meal-hint">All meal categories</div></div>
+    <div><label for="category">Meal category</label><select id="category"><option value="all">All categories</option></select></div>
+    <button class="btn" id="export">Download forecast</button>
+  </section>
+  <section class="cards" aria-label="Forecast summary">
+    <article class="card"><div><div class="card-label">Projected orders</div><div class="card-note">Across selected items and weeks</div></div><div class="card-value" id="total">—</div></article>
+    <article class="card"><div><div class="card-label">Weekly average</div><div class="card-note">Average projected orders</div></div><div class="card-value" id="average">—</div></article>
+    <article class="card"><div><div class="card-label">Peak demand</div><div class="card-note" id="peak-note">Highest projected week</div></div><div class="card-value" id="peak">—</div></article>
+  </section>
+  <section class="panel"><div class="panel-head"><div><h2>Projected orders by week</h2><p id="chart-subtitle">Forecast totals for the selected view</p></div><div class="legend"><i></i>Projected orders</div></div><svg id="chart" viewBox="0 0 1000 300" role="img" aria-label="Projected weekly food orders"></svg><div class="chart-tooltip" id="scope-label"></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Weekly forecast</h2><p>Projected quantity by week for the selected view.</p></div></div><div class="table-wrap"><table><thead><tr><th>Forecast week</th><th class="num">Projected orders</th><th class="num">Change vs previous week</th></tr></thead><tbody id="rows"></tbody></table></div><div class="summary" id="summary"></div></section>
+  <footer>Forecast estimates are provided for planning purposes.</footer>
+</main>
+<script>
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+let DATA;
+fetch('forecast-data.json').then(r=>{if(!r.ok)throw Error('Forecast data not found');return r.json()}).then(d=>{DATA=d;init()}).catch(()=>{document.querySelector('main').innerHTML='<section class="panel empty">Could not load forecast data. Start the demo server from the project demo folder.</section>'});
+function init(){
+ const centers=[...new Set(DATA.forecasts.map(x=>x.centerId))].sort((a,b)=>a-b), meals=[...new Set(DATA.forecasts.map(x=>x.mealId))].sort((a,b)=>a-b);
+ const c=document.getElementById('center'),m=document.getElementById('meal'),cat=document.getElementById('category');
+ centers.forEach(id=>{let o=new Option(`Center ${id} · City ${DATA.centers[id].cityCode}`,id);c.add(o)});
+ meals.forEach(id=>{let d=DATA.meals[id],o=new Option(`Meal ${id} · ${d.cuisine}`,id);m.add(o)});
+ [...new Set(Object.values(DATA.meals).map(x=>x.category))].sort().forEach(v=>cat.add(new Option(v,v)));
+ [c,m,cat].forEach(el=>el.addEventListener('change',render));
+ document.getElementById('export').addEventListener('click',download);render();
+}
+function selected(){let center=document.getElementById('center').value,meal=document.getElementById('meal').value,category=document.getElementById('category').value;
+ return DATA.forecasts.filter(r=>(center==='all'||r.centerId===+center)&&(meal==='all'||r.mealId===+meal)&&(category==='all'||DATA.meals[r.mealId].category===category));}
+function render(){const data=selected(),byWeek=new Map();for(const r of data)byWeek.set(r.week,(byWeek.get(r.week)||0)+r.prediction);
+ const weekly=[...byWeek].sort((a,b)=>a[0]-b[0]).map(([week,value])=>({week,value})); const total=weekly.reduce((s,x)=>s+x.value,0),avg=weekly.length?total/weekly.length:0,peak=weekly.reduce((a,b)=>b.value>a.value?b:a,{week:0,value:0});
+ document.getElementById('total').textContent=fmt(total);document.getElementById('average').textContent=fmt(avg);document.getElementById('peak').textContent=fmt(peak.value);document.getElementById('peak-note').textContent=peak.week?`Week ${peak.week} · highest projected demand`:'No forecast rows';
+ const center=document.getElementById('center').value,meal=document.getElementById('meal').value,category=document.getElementById('category').value;
+ document.getElementById('meal-hint').textContent=meal==='all'?'All meal categories':`${DATA.meals[meal].category} · ${DATA.meals[meal].cuisine} cuisine`;
+ document.getElementById('scope-label').textContent=[center==='all'?'All centers':`Center ${center}`,meal==='all'?'All meals':`Meal ${meal}`,category==='all'?'':category].filter(Boolean).join('  /  ');
+ document.getElementById('chart-subtitle').textContent=`${weekly.length} forecast weeks · ${fmt(data.length)} meal-center predictions`;
+ drawChart(weekly);const body=document.getElementById('rows');body.innerHTML='';weekly.forEach((x,i)=>{let delta=i?x.value-weekly[i-1].value:null;let tr=document.createElement('tr');tr.innerHTML=`<td><span class="week-tag">Week ${x.week}</span></td><td class="num">${fmt(x.value)}</td><td class="num ${delta===null?'muted':delta>=0?'delta':'muted'}">${delta===null?'—':`${delta>=0?'+':''}${fmt(delta)} (${delta>=0?'+':''}${(delta/weekly[i-1].value*100).toFixed(1)}%)`}</td>`;body.append(tr)});
+ document.getElementById('summary').textContent=data.length?`This view includes ${fmt(data.length)} individual meal and center forecasts. Use the filters above to narrow the plan, or download the displayed forecast as a CSV.`:'No forecasts match these filters.';
+}
+function drawChart(points){let svg=document.getElementById('chart');svg.replaceChildren();const ns='http://www.w3.org/2000/svg',W=1000,H=300,left=70,right=24,top=20,bottom=48,lo=Math.min(...points.map(p=>p.value),0),hi=Math.max(...points.map(p=>p.value),1),span=hi-lo||1;
+ const add=(tag,attrs,textContent)=>{let e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(textContent)e.textContent=textContent;svg.append(e);return e};
+ for(let i=0;i<4;i++){let v=lo+(hi-lo)*i/3,y=H-bottom-(v-lo)/span*(H-top-bottom);add('line',{x1:left,y1:y,x2:W-right,y2:y,stroke:'#e6ecef'});add('text',{x:left-12,y:y+4,'text-anchor':'end',fill:'#71818d','font-size':'11'},fmt(v))}
+ if(!points.length){add('text',{x:W/2,y:H/2,'text-anchor':'middle',fill:'#71818d','font-size':'15'},'No data for this selection');return}
+ const coords=points.map((p,i)=>({x:left+i*(W-left-right)/Math.max(points.length-1,1),y:H-bottom-(p.value-lo)/span*(H-top-bottom),...p}));
+ add('polyline',{points:coords.map(p=>`${p.x},${p.y}`).join(' '),fill:'none',stroke:'#168f89','stroke-width':'4','stroke-linecap':'round','stroke-linejoin':'round'});
+ coords.forEach(p=>{add('circle',{cx:p.x,cy:p.y,r:5,fill:'#fff',stroke:'#168f89','stroke-width':'3'});add('text',{x:p.x,y:H-18,'text-anchor':'middle',fill:'#526677','font-size':'12'},String(p.week));});
+}
+function download(){const data=selected(),rows=[['week','center_id','meal_id','category','cuisine','predicted_orders']];data.sort((a,b)=>a.week-b.week||a.centerId-b.centerId||a.mealId-b.mealId).forEach(r=>rows.push([r.week,r.centerId,r.mealId,DATA.meals[r.mealId].category,DATA.meals[r.mealId].cuisine,r.prediction.toFixed(2)]));const csv=rows.map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='food-demand-forecast.csv';a.click();URL.revokeObjectURL(a.href)}
+</script>
+</body>
+</html>
